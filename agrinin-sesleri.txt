@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ağrı'nın Bilge Sesleri</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .hero-banner {
+            width: 100%;
+            height: 550px;
+            background-image: url('agri-manzara.png');
+            background-size: cover;
+            background-position: center 25%;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hero-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .hero-text {
+            color: white;
+            font-size: 1.5rem;
+            text-align: center;
+            max-width: 800px;
+            line-height: 1.8;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-card h3 {
+            color: #667eea;
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card p {
+            color: #666;
+        }
+
+        .filters {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-group label {
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .filter-group select, .filter-group input {
+            padding: 0.5rem 1rem;
+            border: 2px solid #667eea;
+            border-radius: 5px;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .interviews-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .interview-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .interview-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        .interview-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem;
+        }
+
+        .interview-header h3 {
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .interview-meta {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .interview-body {
+            padding: 1.5rem;
+        }
+
+        .tags {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+
+        .tag {
+            background: #f0f0f0;
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .quote {
+            font-style: italic;
+            color: #555;
+            background: #f9f9f9;
+            padding: 1rem;
+            border-left: 4px solid #667eea;
+            margin: 1rem 0;
+        }
+
+        .btn {
+            background: #667eea;
+            color: white;
+            padding: 0.7rem 1.5rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background 0.3s;
+        }
+
+        .btn:hover {
+            background: #764ba2;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            background: white;
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 2rem;
+            border-radius: 10px;
+            position: relative;
+        }
+
+        .close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .close:hover {
+            color: #667eea;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .hero-banner {
+                height: 300px;
+            }
+
+            .hero-text {
+                font-size: 1.2rem;
+            }
+            
+            .interviews-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎙️ Ağrı'nın Bilge Sesleri</h1>
+        <p>Kuşaklar Arasında Kaybolmayan Değerler Projesi - Sözlü Tarih Arşivi</p>
+    </div>
+
+    <div class="hero-banner">
+        <div class="hero-overlay">
+            <p class="hero-text">Ağrı'nın yaşlılarından dinlediğimiz hikayeler, onların deneyimleri ve değerleri bu arşivde yaşatılıyor.</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="stats">
+            <div class="stat-card">
+                <h3>20</h3>
+                <p>Görüşme</p>
+            </div>
+            <div class="stat-card">
+                <h3>71.8</h3>
+                <p>Ortalama Yaş</p>
+            </div>
+            <div class="stat-card">
+                <h3>450+</h3>
+                <p>Dakika Kayıt</p>
+            </div>
+            <div class="stat-card">
+                <h3>5</h3>
+                <p>Ana Tema</p>
+            </div>
+        </div>
+
+        <div class="filters">
+            <div class="filter-group">
+                <label>Filtrele:</label>
+                <select id="themeFilter">
+                    <option value="all">Tüm Temalar</option>
+                    <option value="aile">Aile & Sevgi</option>
+                    <option value="saglik">Sağlık & Şükür</option>
+                    <option value="maneviyat">İnanç & Maneviyat</option>
+                    <option value="saygi">Saygı & Gelenek</option>
+                    <option value="kusak">Kuşak Farkı</option>
+                </select>
+                
+                <select id="genderFilter">
+                    <option value="all">Tüm Cinsiyetler</option>
+                    <option value="kadın">Kadın</option>
+                    <option value="erkek">Erkek</option>
+                </select>
+
+                <input type="text" id="searchBox" placeholder="Ara...">
+            </div>
+        </div>
+
+        <div class="interviews-grid" id="interviewsGrid"></div>
+    </div>
+
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <script>
+
+const interviews = [
+            {
+                id: 1,
+                name: "Fatma Teyze",
+                age: 72,
+                gender: "kadın",
+                location: "Merkez",
+                theme: "aile",
+                date: "15.10.2025",
+                duration: "28 dk",
+                quote: "Evlat insanın dünyadaki en büyük dayanağıdır. Ben dokuz çocuk yetiştirdim, hiçbirine kıyamadım.",
+                summary: "Aile bağlarının önemi, çocuk yetiştirme deneyimleri ve kuşaklar arası ilişkiler üzerine derin bir sohbet.",
+                fullInterview: "Fatma Teyze 50 yıllık evlilik hayatında dokuz çocuk yetiştirmiş. 'Zamanında ekmek bulamadığımız günler oldu. Kocam tarlada çalışırdı, ben de evde çocuklara bakardım. Hiçbir zaman aç bırakmadım onları, her zaman bir şeyler bulurdum' diyor gözleri dolarak.\n\nÇocuklarının hepsinin okula gitmesini sağlamış. En büyük oğlu öğretmen, en küçüğü hemşire olmuş. 'Okumalarını çok istedim. Ben okuyamadım ama onlar okusun istedim. Şimdi hepsi iyi yerlerde, Allah razı olsun' diye ekliyor.\n\nTorunlarıyla ilişkisi çok güçlü. Her hafta sonu toplanıyorlar. 'Torunlarım gelince ev şenlik. Onlara hep hikaye anlatırım, eskiden nasıl yaşadığımızı. Bilsinler diye, unutmasınlar diye.'",
+                quotes: [
+                    "Evlat insanın dünyadaki en büyük dayanağıdır. Ben dokuz çocuk yetiştirdim, hiçbirine kıyamadım.",
+                    "Zamanında ekmek bulamadığımız günler oldu ama aç bırakmadım çocuklarımı.",
+                    "En büyük sermayem çocuklarım. Onları yetiştirmek için canımı dişime taktım.",
+                    "Torunlarım gelince yorgunluğum geçiyor. Onlara bakınca hayatımın anlamını görüyorum."
+                ],
+                qa: [
+                    {q: "En zor anınız hangisiydi?", a: "En küçüğüm hastalandığında param yoktu. Komşular topladı para, hastaneye götürebildik. O gün hiç unutmam."},
+                    {q: "Çocuklarınıza en çok neyi öğretmek istediniz?", a: "Dürüst olmalarını, çalışkan olmalarını. Kimseye muhtaç olmasınlar istedim."},
+                    {q: "Bugünün gençlerine ne söylersiniz?", a: "Ailelerine sahip çıksınlar. Aile olmadan insan hiçbir şeydir."}
+                ],
+                tags: ["aile", "çocuk yetiştirme", "aile bağları"],
+                values: ["Aile (5/5)", "Sevgi (5/5)", "Sabır (4/5)"]
+            },
+            {
+                id: 2,
+                name: "Mehmet Amca",
+                age: 69,
+                gender: "erkek",
+                location: "Patnos",
+                theme: "saglik",
+                date: "16.10.2025",
+                duration: "25 dk",
+                quote: "Sağlık olmayınca ne malın ne makamın anlamı kalıyor. Elhamdülillah, bugüne kadar Allah sağlık verdi.",
+                summary: "Sağlığın değeri, yaşlılıkta sağlıklı kalmanın önemi ve şükür duygusu.",
+                tags: ["sağlık", "şükür", "yaşlılık"],
+                values: ["Sağlık (5/5)", "Şükür (5/5)", "Maneviyat (4/5)"]
+            },
+            {
+                id: 3,
+                name: "Ayşe Nine",
+                age: 75,
+                gender: "kadın",
+                location: "Doğubayazıt",
+                theme: "maneviyat",
+                date: "18.10.2025",
+                duration: "30 dk",
+                quote: "İnançsız insan köksüz ağaç gibidir. İman olmazsa hiçbir şey ayakta durmaz.",
+                summary: "Dini değerlerin hayattaki yeri, manevi huzur ve inanç sistemi.",
+                tags: ["maneviyat", "inanç", "dini değerler"],
+                values: ["Maneviyat (5/5)", "İnanç (5/5)", "Huzur (4/5)"]
+            },
+            {
+                id: 4,
+                name: "Ali Dede",
+                age: 78,
+                gender: "erkek",
+                location: "Merkez",
+                theme: "saygi",
+                date: "20.10.2025",
+                duration: "22 dk",
+                quote: "Eskiden büyük sözü dinlenirdi. Şimdi gençler başlarına buyruk, kimseyi saymıyorlar.",
+                summary: "Geleneksel değerler, saygı kavramı ve kuşaklar arası anlayış farkı.",
+                tags: ["saygı", "gelenek", "büyüklere saygı"],
+                values: ["Saygı (5/5)", "Gelenek (5/5)", "Namus (4/5)"]
+            },
+            {
+                id: 5,
+                name: "Zeynep Teyze",
+                age: 68,
+                gender: "kadın",
+                location: "Eleşkirt",
+                theme: "kusak",
+                date: "22.10.2025",
+                duration: "26 dk",
+                quote: "Gençler aceleci, biz sabırlıydık. Her şeyi hemen istiyorlar, beklemesini bilmiyorlar.",
+                summary: "Kuşak farklılıkları, sabır değeri ve modern yaşamın etkileri.",
+                tags: ["kuşak farkı", "sabır", "modern yaşam"],
+                values: ["Sabır (5/5)", "Anlayış (4/5)", "Gelenek (4/5)"]
+            },
+            {
+                id: 6,
+                name: "Hasan Ağa",
+                age: 74,
+                gender: "erkek",
+                location: "Hamur",
+                theme: "aile",
+                date: "24.10.2025",
+                duration: "27 dk",
+                quote: "Aile ocağı sönmez. Bir evlat dünyada varsa, insan yalnız değildir.",
+                summary: "Aile birliği, nesil sorumluluğu ve akrabalık ilişkileri.",
+                tags: ["aile", "evlat", "akrabalık"],
+                values: ["Aile (5/5)", "Sorumluluk (5/5)", "Bağlılık (4/5)"]
+            },
+            {
+                id: 7,
+                name: "Emine Nine",
+                age: 71,
+                gender: "kadın",
+                location: "Taşlıçay",
+                theme: "maneviyat",
+                date: "25.10.2025",
+                duration: "24 dk",
+                quote: "Namaz kılmayan insan Allah'ı unutmuş demektir. Ben 60 yıldır hiç kaçırmadım.",
+                summary: "İbadet hayatı, manevi disiplin ve dini sorumluluğun önemi.",
+                tags: ["ibadet", "namaz", "manevi disiplin"],
+                values: ["Maneviyat (5/5)", "Disiplin (5/5)", "İnanç (5/5)"]
+            },
+            {
+                id: 8,
+                name: "İbrahim Dede",
+                age: 80,
+                gender: "erkek",
+                location: "Diyadin",
+                theme: "saygi",
+                date: "27.10.2025",
+                duration: "20 dk",
+                quote: "Namus mertliğin temelidir. Namuslu insan herkesin gözünde değerlidir.",
+                summary: "Onur ve namus kavramları, toplumsal itibar ve erkeklik rolleri.",
+                tags: ["namus", "onur", "mertlik"],
+                values: ["Namus (5/5)", "Onur (5/5)", "İtibar (5/5)"]
+            },
+            {
+                id: 9,
+                name: "Hatice Teyze",
+                age: 67,
+                gender: "kadın",
+                location: "Merkez",
+                theme: "aile",
+                date: "28.10.2025",
+                duration: "29 dk",
+                quote: "Anne olmak Allah vergisi bir nimet. Evladım için canımı veririm.",
+                summary: "Annelik deneyimi, fedakarlık ve çocuk sevgisi.",
+                tags: ["annelik", "fedakarlık", "sevgi"],
+                values: ["Aile (5/5)", "Sevgi (5/5)", "Fedakarlık (5/5)"]
+            },
+            {
+                id: 10,
+                name: "Mustafa Amca",
+                age: 73,
+                gender: "erkek",
+                location: "Patnos",
+                theme: "kusak",
+                date: "30.10.2025",
+                duration: "23 dk",
+                quote: "Bizim zamanımızda telefon yoktu, yüz yüze konuşurduk. Şimdi herkes ekrana bakıyor.",
+                summary: "Teknolojinin etkisi, iletişim değişimi ve nostalji.",
+                tags: ["teknoloji", "iletişim", "geçmiş"],
+                values: ["Samimi İletişim (5/5)", "Gelenek (4/5)"]
+            },
+            {
+                id: 11,
+                name: "Gülsüm Nine",
+                age: 76,
+                gender: "kadın",
+                location: "Doğubayazıt",
+                theme: "saglik",
+                date: "01.11.2025",
+                duration: "21 dk",
+                quote: "Sağlıklı olmak en büyük zenginlik. Param olmasın ama sağlığım olsun.",
+                summary: "Sağlık bilinci, hastalıklarla mücadele ve yaşam kalitesi.",
+                tags: ["sağlık", "zenginlik", "yaşam kalitesi"],
+                values: ["Sağlık (5/5)", "Şükür (4/5)", "Yaşam Kalitesi (4/5)"]
+            },
+            {
+                id: 12,
+                name: "Ahmet Dede",
+                age: 77,
+                gender: "erkek",
+                location: "Eleşkirt",
+                theme: "maneviyat",
+                date: "03.11.2025",
+                duration: "26 dk",
+                quote: "Kur'an okuyan ev bereketlidir. Evimizde her akşam Kur'an sesi eksik olmaz.",
+                summary: "Kur'an öğretimi, dini ritüeller ve aile içi ibadet.",
+                tags: ["Kur'an", "bereket", "aile ibadeti"],
+                values: ["Maneviyat (5/5)", "Bereket (4/5)", "Aile (4/5)"]
+            },
+            {
+                id: 13,
+                name: "Şerife Teyze",
+                age: 70,
+                gender: "kadın",
+                location: "Hamur",
+                theme: "aile",
+                date: "05.11.2025",
+                duration: "27 dk",
+                quote: "Torunlarım benim can damarım. Onları görünce yorgunluğum geçiyor.",
+                summary: "Torun sevgisi, büyükanne-torun ilişkisi ve aile içi roller.",
+                tags: ["torun sevgisi", "büyükanne", "aile"],
+                values: ["Aile (5/5)", "Sevgi (5/5)", "Mutluluk (4/5)"]
+            },
+            {
+                id: 14,
+                name: "Veli Ağa",
+                age: 72,
+                gender: "erkek",
+                location: "Taşlıçay",
+                theme: "saygi",
+                date: "07.11.2025",
+                duration: "24 dk",
+                quote: "Komşu komşunun külüne muhtaçtır. Bizim zamanımızda komşuluk çok önemliydi.",
+                summary: "Komşuluk ilişkileri, dayanışma ve toplumsal bağlar.",
+                tags: ["komşuluk", "dayanışma", "toplum"],
+                values: ["Komşuluk (5/5)", "Dayanışma (5/5)", "Toplum (4/5)"]
+            },
+            {
+                id: 15,
+                name: "Fadime Nine",
+                age: 79,
+                gender: "kadın",
+                location: "Diyadin",
+                theme: "kusak",
+                date: "09.11.2025",
+                duration: "22 dk",
+                quote: "Gençler çok rahat yaşıyor ama mutlu değiller. Biz zordu ama mutluyduk.",
+                summary: "Mutluluk kavramı, maddi refah ve manevi tatmin karşılaştırması.",
+                tags: ["mutluluk", "refah", "kuşak farkı"],
+                values: ["Mutluluk (5/5)", "Kanaat (5/5)", "Anlayış (4/5)"]
+            },
+            {
+                id: 16,
+                name: "Ramazan Dede",
+                age: 81,
+                gender: "erkek",
+                location: "Merkez",
+                theme: "maneviyat",
+                date: "11.11.2025",
+                duration: "25 dk",
+                quote: "Hac gitmek nasip meselesi. Ben 75 yaşında gidebildim, çok şükür.",
+                summary: "Hac deneyimi, manevi yolculuk ve ibadet şükrü.",
+                tags: ["hac", "manevi yolculuk", "şükür"],
+                values: ["Maneviyat (5/5)", "Şükür (5/5)", "İbadet (5/5)"]
+            },
+            {
+                id: 17,
+                name: "Havva Teyze",
+                age: 66,
+                gender: "kadın",
+                location: "Patnos",
+                theme: "aile",
+                date: "13.11.2025",
+                duration: "28 dk",
+                quote: "Evlilik sabırdır. 45 yıldır evliyiz, hep birlikte olduk.",
+                summary: "Evlilik hayatı, sabır ve uzun süreli birliktelik.",
+                tags: ["evlilik", "sabır", "birliktelik"],
+                values: ["Aile (5/5)", "Sabır (5/5)", "Sadakat (5/5)"]
+            },
+            {
+                id: 18,
+                name: "Süleyman Amca",
+                age: 75,
+                gender: "erkek",
+                location: "Doğubayazıt",
+                theme: "saygi",
+                date: "15.11.2025",
+                duration: "23 dk",
+                quote: "Aşiret bağları bizim için çok önemli. Akraba olmayanla evlenmedik.",
+                summary: "Aşiret yapısı, kabile bağları ve geleneksel evlilik.",
+                tags: ["aşiret", "akrabalık", "gelenek"],
+                values: ["Gelenek (5/5)", "Akraba Bağı (5/5)", "Toplum (4/5)"]
+            },
+            {
+                id: 19,
+                name: "Rukiye Nine",
+                age: 73,
+                gender: "kadın",
+                location: "Eleşkirt",
+                theme: "saglik",
+                date: "17.11.2025",
+                duration: "21 dk",
+                quote: "Şifa Allah'tan. Doktor tedavi eder ama şifa veren O'dur.",
+                summary: "Hastalık anlayışı, inanç ve tıbbi tedavi ilişkisi.",
+                tags: ["şifa", "inanç", "sağlık"],
+                values: ["Sağlık (5/5)", "İnanç (5/5)", "Tevekkül (4/5)"]
+            },
+            {
+                id: 20,
+                name: "Yusuf Dede",
+                age: 82,
+                gender: "erkek",
+                location: "Hamur",
+                theme: "kusak",
+                date: "19.11.2025",
+                duration: "26 dk",
+                quote: "Gençlere tek tavsiyem: Büyüklerin sözünü dinleyin, yanlış yola sapmayın.",
+                summary: "Yaşlılardan gençlere öğütler, hayat dersleri ve tecrübe aktarımı.",
+                tags: ["öğüt", "hayat dersi", "tecrübe"],
+                values: ["Bilgelik (5/5)", "Saygı (5/5)", "Deneyim (5/5)"]
+            }
+        ];
+function renderInterviews(filteredInterviews) {
+            const grid = document.getElementById('interviewsGrid');
+            grid.innerHTML = '';
+
+            filteredInterviews.forEach(interview => {
+                const card = document.createElement('div');
+                card.className = 'interview-card';
+                card.innerHTML = `
+                    <div class="interview-header">
+                        <h3>${interview.name} (${interview.age})</h3>
+                        <div class="interview-meta">
+                            📍 ${interview.location} | 📅 ${interview.date} | ⏱️ ${interview.duration}
+                        </div>
+                    </div>
+                    <div class="interview-body">
+                        <div class="tags">
+                            ${interview.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                        </div>
+                        <div class="quote">"${interview.quote}"</div>
+                        <p style="margin-bottom: 1rem; color: #666;">${interview.summary}</p>
+                        <button class="btn" onclick="showDetails(${interview.id})">Detayları Gör</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function showDetails(id) {
+            const interview = interviews.find(i => i.id === id);
+            const modal = document.getElementById('modal');
+            const modalBody = document.getElementById('modalBody');
+            
+            let quotesHtml = '';
+            if (interview.quotes && interview.quotes.length > 0) {
+                quotesHtml = `
+                    <h3 style="color: #667eea; margin-top: 2rem; margin-bottom: 1rem;">Önemli Alıntılar:</h3>
+                    ${interview.quotes.map(q => `<div class="quote">"${q}"</div>`).join('')}
+                `;
+            }
+            
+            let qaHtml = '';
+            if (interview.qa && interview.qa.length > 0) {
+                qaHtml = `
+                    <h3 style="color: #667eea; margin-top: 2rem; margin-bottom: 1rem;">Soru & Cevap:</h3>
+                    ${interview.qa.map(item => `
+                        <div style="margin-bottom: 1rem; padding: 1rem; background: #f9f9f9; border-radius: 8px;">
+                            <strong style="color: #667eea;">S: ${item.q}</strong>
+                            <p style="margin-top: 0.5rem;">C: ${item.a}</p>
+                        </div>
+                    `).join('')}
+                `;
+            }
+            
+            let fullInterviewHtml = '';
+            if (interview.fullInterview) {
+                fullInterviewHtml = `
+                    <h3 style="color: #667eea; margin-top: 2rem; margin-bottom: 1rem;">Tam Görüşme Metni:</h3>
+                    <div style="line-height: 1.8; text-align: justify;">
+                        ${interview.fullInterview.split('\n').map(p => `<p style="margin-bottom: 1rem;">${p}</p>`).join('')}
+                    </div>
+                `;
+            }
+            
+            modalBody.innerHTML = `
+                <h2 style="color: #667eea; margin-bottom: 1rem;">${interview.name} - ${interview.age} yaş</h2>
+                <p><strong>📍 Yerleşim:</strong> ${interview.location}</p>
+                <p><strong>📅 Görüşme Tarihi:</strong> ${interview.date}</p>
+                <p><strong>⏱️ Süre:</strong> ${interview.duration}</p>
+                <p><strong>🎯 Ana Tema:</strong> ${interview.theme}</p>
+                
+                <h3 style="color: #667eea; margin-top: 2rem; margin-bottom: 1rem;">Öne Çıkan Değerler:</h3>
+                <ul>
+                    ${interview.values.map(v => `<li>${v}</li>`).join('')}
+                </ul>
+                
+                ${fullInterviewHtml}
+                ${quotesHtml}
+                ${qaHtml}
+                
+                <h3 style="color: #667eea; margin-top: 2rem; margin-bottom: 1rem;">Görüşme Özeti:</h3>
+                <p>${interview.summary}</p>
+                
+                <h3 style="color: #667eea; margin-top: 2rem; margin-bottom: 1rem;">Etiketler:</h3>
+                <div class="tags">
+                    ${interview.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                </div>
+            `;
+            
+            modal.style.display = 'block';
+        }
+
+        document.getElementById('themeFilter').addEventListener('change', filterInterviews);
+        document.getElementById('genderFilter').addEventListener('change', filterInterviews);
+        document.getElementById('searchBox').addEventListener('input', filterInterviews);
+
+        function filterInterviews() {
+            const theme = document.getElementById('themeFilter').value;
+            const gender = document.getElementById('genderFilter').value;
+            const search = document.getElementById('searchBox').value.toLowerCase();
+
+            let filtered = interviews;
+
+            if (theme !== 'all') {
+                filtered = filtered.filter(i => i.theme === theme);
+            }
+
+            if (gender !== 'all') {
+                filtered = filtered.filter(i => i.gender === gender);
+            }
+
+            if (search) {
+                filtered = filtered.filter(i => 
+                    i.name.toLowerCase().includes(search) ||
+                    i.quote.toLowerCase().includes(search) ||
+                    i.summary.toLowerCase().includes(search) ||
+                    i.tags.some(tag => tag.toLowerCase().includes(search))
+                );
+            }
+
+            renderInterviews(filtered);
+        }
+
+        document.querySelector('.close').addEventListener('click', () => {
+            document.getElementById('modal').style.display = 'none';
+        });
+
+        window.addEventListener('click', (e) => {
+            const modal = document.getElementById('modal');
+            if (e.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+
+        renderInterviews(interviews);
+    </script>
+</body>
+</html>
